@@ -13,6 +13,7 @@ import { h, sgn } from "./h";
 import { slug } from "../content/registry";
 import { btn, card, describeEffects, pips, bar, usesPips } from "./widgets";
 import { profsFeature } from "./profs-ui";
+import { downtimeFeature } from "./downtime-ui";
 import { settingsFeature } from "./settings-ui";
 import { editionChip } from "./edition-ui";
 import { featuresFeature, levelUpFeature, xpFeature } from "./features-ui";
@@ -239,6 +240,7 @@ export const RENDER: Record<string, Render> = {
   },
   settings: ctl => settingsFeature(ctl),
   profs: (ctl, st) => profsFeature(ctl, st),
+  downtime: ctl => downtimeFeature(ctl),
   inventory: (ctl, st) => inventoryFeature(ctl, st),
   companions: ctl => { const c = ctl.character!, sts = ctl.companionStats(), r = ctl.host.registry;
     return card("Companions", ...c.companions.map((comp, i) => {

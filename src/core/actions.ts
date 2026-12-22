@@ -36,6 +36,14 @@ export type Action =
   | { type: "hpRestore" }
   /** Edit mode: add or remove a hand-added language or armor / weapon / tool proficiency on the note. */
   | { type: "profAdd"; list: "languages" | "other"; value: string } | { type: "profRemove"; list: "languages" | "other"; value: string }
+  /** Downtime: start tracking an activity (Edit mode). `target` is the goal in `unit`s (hours unless said otherwise); left out while unknown. */
+  | { type: "downtimeAdd"; name: string; target?: number; unit?: string }
+  /** Log work on a downtime activity: an amount (negative to undo) and an optional line for its log. */
+  | { type: "downtimeLog"; index: number; amount: number; note?: string }
+  /** Mark a downtime activity finished, or open it again. */
+  | { type: "downtimeDone"; index: number; on: boolean }
+  /** Edit mode: stop tracking a downtime activity. */
+  | { type: "downtimeRemove"; index: number }
   /** Edit mode: a tab's own section order for one layout (`columns`), or null to put that whole layout back to the default. */
   | { type: "arrange"; layout: string; tab?: string; columns: string[][] | null }
   | { type: "addItem"; id: string; /** The armor or weapon a generic item is made from. */ base?: string; /** Put it on straight away. */ equip?: boolean; attune?: boolean } | { type: "removeItem"; index: number }
@@ -449,6 +457,25 @@ export function apply(c0: Character, a: Action, lim: Limits): Applied {
       else { const o = (c.proficiencies.other ?? []).filter(x => x !== a.value); if (o.length) c.proficiencies.other = o; else delete c.proficiencies.other; }
       break;
     }
+    case "downtimeAdd": {
+      const name = a.name.trim(); if (!name) return { value: c0, error: "Give the activity a name." };
+      if (c.downtime.some(d => d.name.toLowerCase() === name.toLowerCase())) return { value: c0, note: `${name} is already tracked.` };
+      if (a.target !== undefined && (!Number.isInteger(a.target) || a.target < 1)) return { value: c0, error: "The target is a whole number, 1 or more; leave it empty while it is unknown." };
+      const d: Character["downtime"][number] = { name, spent: 0 };
+      if (a.target !== undefined) d.target = a.target;
+      const unit = a.unit?.trim(); if (unit) d.unit = unit;
+      c.downtime.push(d); break;
+    }
+    case "downtimeLog": {
+      const d = c.downtime[a.index]; if (!d) break;
+      if (!Number.isInteger(a.amount) || a.amount === 0) return { value: c0, error: "Log a whole amount of work (negative to undo)." };
+      d.spent = Math.max(0, d.spent + a.amount);
+      const note = a.note?.trim(); if (note) (d.log ??= []).push(note);
+      if (d.target && d.spent >= d.target && !d.done) return { value: c, note: `${d.name} has reached its target.` };
+      break;
+    }
+    case "downtimeDone": { const d = c.downtime[a.index]; if (d) { if (a.on) d.done = true; else delete d.done; } break; }
+    case "downtimeRemove": c.downtime.splice(a.index, 1); break;
     case "inspiration": c.inspiration = a.on; break;
     case "addItem": {
       // a reference to the character's own edition is stored plain; the other edition's keeps its `@year`

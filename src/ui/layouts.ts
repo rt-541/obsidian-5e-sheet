@@ -2,7 +2,7 @@
 export const CHARACTER_FEATURES = [
   "identity", "inspiration", "prof", "xp", "level-up", "ac", "initiative", "speed", "passive-perception",
   "hp", "hp-controls", "coins", "hit-dice", "death-saves", "conditions", "concentration", "toggles", "active-effects",
-  "abilities", "saves", "skills", "attacks", "attack-options", "pinned-spells", "pinned-combos", "combos", "spell-dc", "spell-slots", "spells", "resources", "rations", "traits", "rests", "settings", "profs",
+  "abilities", "saves", "skills", "attacks", "attack-options", "pinned-spells", "pinned-combos", "combos", "spell-dc", "spell-slots", "spells", "resources", "downtime", "rations", "traits", "rests", "settings", "profs",
   "features", "inventory", "companions", "roll-mode", "roll-log", "play-edit", "notes",
 ] as const;
 export const NPC_FEATURES = [
@@ -23,7 +23,7 @@ export const DESKTOP: LayoutSpec = {
     { id: "main", label: "Main", columns: [
       ["abilities", "saves", "skills", "settings", "attack-options", "rations", "profs"],
       [STAT_TILES, "hp", "hp-controls", "coins", "hit-dice", "rests", "death-saves", "conditions", "concentration", "pinned-combos", "active-effects"],
-      ["resources", "toggles", "roll-mode", "attacks", "pinned-spells", "spell-dc", "spell-slots", "traits"]] },
+      ["resources", "toggles", "roll-mode", "attacks", "pinned-spells", "spell-dc", "spell-slots", "traits", "downtime"]] },
     { id: "combos", label: "Combos", columns: [["combos"]] },
     { id: "spells", label: "Spells", columns: [["spells"]] },
     { id: "features", label: "Features", columns: [["features"]] },
@@ -41,7 +41,7 @@ export const MOBILE: LayoutSpec = {
     { id: "spells", label: "Spell", columns: [["spells"]] },
     { id: "gear", label: "Gear", columns: [["inventory"]] },
     { id: "pets", label: "Pets", columns: [["companions"]] },
-    { id: "more", label: "More", columns: [["level-up", "roll-log", "inspiration", "prof", "xp", "features", "active-effects", "play-edit", "notes"]] },
+    { id: "more", label: "More", columns: [["level-up", "roll-log", "inspiration", "prof", "xp", "downtime", "features", "active-effects", "play-edit", "notes"]] },
   ],
 };
 export const NPC_DESKTOP: LayoutSpec = {
@@ -69,7 +69,7 @@ export const TABLET: LayoutSpec = {
   tabs: [
     { id: "main", label: "Main", columns: [
       ["abilities", "saves", "skills", "settings", "traits", "profs"],
-      [STAT_TILES, "hp-controls", "death-saves", "roll-mode", "attacks", "attack-options", "resources", "rations", "toggles", "pinned-spells", "pinned-combos", "spell-dc", "spell-slots", "coins", "hit-dice", "rests", "active-effects"]] },
+      [STAT_TILES, "hp-controls", "death-saves", "roll-mode", "attacks", "attack-options", "resources", "rations", "toggles", "pinned-spells", "pinned-combos", "spell-dc", "spell-slots", "coins", "hit-dice", "rests", "active-effects", "downtime"]] },
     { id: "combos", label: "Combos", columns: [["combos"]] },
     { id: "spells", label: "Spells", columns: [["spells"]] },
     { id: "gear", label: "Gear", columns: [["inventory"]] },

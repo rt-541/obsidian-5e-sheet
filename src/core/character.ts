@@ -21,6 +21,11 @@ export function newRowId(inv: InventoryEntry[]): string {
 export type CompanionKind = "familiar" | "companion" | "steed" | "summon" | "sidekick";
 export interface CompanionEntry { creature: string; name: string; kind: CompanionKind; hp: { current?: number; temp: number }; conditions: Record<string, number>; }
 export interface Resource { name: string; max: number; used: number; reset: "short" | "long" | "dawn" | "none"; }
+/**
+ * A downtime activity tracked by hand: training, crafting, building. `spent` counts up in `unit`s (hours unless
+ * said otherwise); `target` is the goal, left out while it is unknown; `log` keeps one line per work session.
+ */
+export interface DowntimeActivity { name: string; spent: number; target?: number; unit?: string; done?: boolean; log?: string[]; }
 export type HpMethod = "roll" | "average" | "first" | "recorded";
 const HP_METHODS: HpMethod[] = ["roll", "average", "first", "recorded"];
 /**
@@ -52,7 +57,10 @@ export interface Character {
   spellSlots: Record<string, { used: number }>;
   spells: { id: string; prepared: boolean; /** Always prepared (a domain or class feature): counts as prepared and cannot be unprepared. */ always?: boolean }[];
   inventory: InventoryEntry[]; coins: { pp: number; gp: number; ep: number; sp: number; cp: number };
-  resources: Resource[]; conditions: Record<string, number>; injuries: { id: string; overcome: boolean }[];
+  resources: Resource[];
+  /** Downtime activities: long work logged by hand between adventures (training, crafting, building). */
+  downtime: DowntimeActivity[];
+  conditions: Record<string, number>; injuries: { id: string; overcome: boolean }[];
   modifiers: Modifier[]; inspiration: boolean; xp: number; baseSpeed: number;
   /** Applied levels, oldest first; absent on notes that predate leveling. */
   levelLog: LevelEntry[];
@@ -205,7 +213,7 @@ export function newCharacter(name: string): Character {
     type: "5e-character", schema: 1, name, classes: [], abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
     proficiencies: { saves: [], skills: [], expertise: [] }, hp: { max: 0, current: 0, temp: 0 }, hitDice: {},
     deathSaves: { successes: 0, failures: 0 }, spellSlots: {}, spells: [], inventory: [], coins: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0 },
-    resources: [], conditions: {}, injuries: [], modifiers: [], inspiration: false, xp: 0, baseSpeed: 30, levelLog: [], feats: [], languages: [], uses: {}, choices: {}, active: {}, customize: {}, mainSpells: [], mainPins: [], combos: [],
+    resources: [], downtime: [], conditions: {}, injuries: [], modifiers: [], inspiration: false, xp: 0, baseSpeed: 30, levelLog: [], feats: [], languages: [], uses: {}, choices: {}, active: {}, customize: {}, mainSpells: [], mainPins: [], combos: [],
     rest: { nightsInPlace: 0 }, companions: [], sheet: { hide: [], show: [] }, rules: {},
   };
 }
@@ -287,6 +295,17 @@ function parseCharacter(fm: R): Parsed {
     let reset: Resource["reset"] = "long";
     if (x.reset !== undefined) { if (RESETS.includes(x.reset as never)) reset = x.reset as Resource["reset"]; else r.errors.push(`resources[${i}].reset: must be short, long, dawn or none`); }
     return [{ ...x, name: x.name, max: r.whole(x.max, `resources[${i}].max`, 1), used: r.whole(x.used, `resources[${i}].used`), reset }];
+  });
+  c.downtime = r.list(fm.downtime, "downtime").flatMap((x, i) => {
+    const at = `downtime[${i}]`;
+    if (!isObj(x) || typeof x.name !== "string" || !x.name.trim()) { r.errors.push(`${at}: must have a name`); return []; }
+    const d: DowntimeActivity = { ...x, name: x.name, spent: r.whole(x.spent, `${at}.spent`) };
+    delete d.target; delete d.unit; delete d.done; delete d.log;
+    if (x.target !== undefined) { const t = r.whole(x.target, `${at}.target`); if (t > 0) d.target = t; }
+    const u = r.str(x.unit, `${at}.unit`); if (u?.trim()) d.unit = u.trim();
+    if (r.bool(x.done, `${at}.done`)) d.done = true;
+    const lg = r.strs(x.log, `${at}.log`); if (lg.length) d.log = lg;
+    return [d];
   });
   c.conditions = r.conditions(fm.conditions, "conditions");
   c.injuries = r.list(fm.injuries, "injuries").flatMap((x, i) => isObj(x) && typeof x.id === "string" ? [{ ...x, id: x.id, overcome: r.bool(x.overcome, `injuries[${i}].overcome`) }] : (r.errors.push(`injuries[${i}]: must have an id`), []));

@@ -207,7 +207,7 @@ export class SheetController {
     if (a.type === "mastery") this.masteryChanging = null;
     if (a.type === "equip" || a.type === "attune" || a.type === "removeItem" || a.type === "addItem" || a.type === "addCustomItem") this.gripPrompt = null;
     this.commit(out.value);
-    if ((a.type === "damage" || a.type === "equip" || a.type === "attune" || a.type === "hands" || a.type === "mastery") && "note" in out && out.note) this.host.notify(out.note);
+    if ((a.type === "damage" || a.type === "equip" || a.type === "attune" || a.type === "hands" || a.type === "mastery" || a.type === "downtimeLog" || a.type === "downtimeAdd") && "note" in out && out.note) this.host.notify(out.note);
     if ("concentrationCheck" in out && out.concentrationCheck) {
       const prev = this.concentrationCheck;
       this.concentrationCheck = prev && prev.spell === out.concentrationCheck.spell && prev.dc > out.concentrationCheck.dc ? prev : out.concentrationCheck;

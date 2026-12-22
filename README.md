@@ -111,6 +111,10 @@ The second line is the type: `Wondrous item`, `Weapon (longsword)`, `Armor (plat
 ### Hexploration (optional rule)
 
 Turn on **Hexploration: rations and foraging** in Customize to show a Rations card next to Resources. Rations are an ordinary inventory entry; the card counts them (with - and +), and **Forage (4 hours)** or **Quick forage (2 hours, with disadvantage)** rolls Wisdom (Survival). A total of 10 or more finds 1 day of food, plus 1 more day for every 5 above 10: the first day feeds tonight, the rest go into the rations. A night's rest (or long rest) eats the foraged meal first, else one ration, else "No rations left: you go hungry tonight"; the rest panel previews it.
+
+### Downtime
+
+The **Downtime** card tracks long work between adventures: training, crafting, building. Each activity counts up toward a target (shown as `???` while the target is unknown) in its own unit (hours unless you say otherwise) and keeps a log with one line per work session. **Log** adds an amount (a negative amount undoes) and keeps the optional line you typed; the sheet says so when an activity reaches its target. **Finish** marks it done and **Reopen** takes that back. Edit mode starts a new activity (a name, an optional target, an optional unit) and removes one. The card hides itself while nothing is tracked, and the note keeps everything under `downtime`.
 ## Spells: add, manage, create, import
 
 The **Spells** tab always has a **+ Add spell** button, in Play mode too. The panel searches as you type (and keeps your cursor in the box when you add one), lists your class's spells by default (switch on **Show all spells** for the rest), shows level, school and class badges, and says **Known** on spells you already have. Each spell row has a **...** button: **Prepared** and **Always prepared** switches (for level 1 and up; an always-prepared spell counts as prepared and is saved as `always: true` in the note's `spells` list), **Remove** (asks "Remove X? Yes / No"), and:
